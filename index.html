@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тайна Черемши</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            background-color: #1a1a1a; 
+            font-family: 'Courier New', Courier, monospace; 
+            background-image: radial-gradient(#333 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .vn-window { 
+            background: rgba(15, 23, 42, 0.95); 
+            border: 4px solid #b45309; 
+            box-shadow: 0 0 20px rgba(180, 83, 9, 0.4);
+        }
+        .svg-container {
+            width: 100%;
+            height: 350px;
+            background-color: #292524;
+            border-bottom: 4px solid #b45309;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        button {
+            transition: all 0.2s ease;
+        }
+        button:hover {
+            transform: translateX(5px);
+            box-shadow: -2px 2px 0px rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 text-gray-200">
+
+    <div class="max-w-2xl w-full vn-window rounded-xl overflow-hidden flex flex-col">
+        <!-- Место для отрисовки графики -->
+        <div id="graphics" class="svg-container">
+            <!-- SVG будет вставлен сюда через JS -->
+        </div>
+
+        <!-- Текст и интерфейс -->
+        <div class="p-6">
+            <h2 id="speaker-name" class="text-xl font-bold text-yellow-500 mb-2 border-b border-yellow-700 inline-block pb-1"></h2>
+            <p id="dialogue" class="text-lg mb-6 min-h-[100px] leading-relaxed"></p>
+            
+            <div id="choices" class="flex flex-col gap-3">
+                <!-- Кнопки выбора -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Векторные рисунки (SVG), которые 100% отобразятся без интернета и ссылок
+        const images = {
+            courtyard: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                    <rect width="400" height="300" fill="#4b5563"/> <!-- Небо -->
+                    <!-- Хрущевка 1 -->
+                    <rect x="10" y="50" width="140" height="250" fill="#9ca3af" stroke="#374151" stroke-width="2"/>
+                    <g fill="#1f2937"> <!-- Окна -->
+                        <rect x="25" y="70" width="25" height="35" fill="#fcd34d"/> <!-- Свет горит -->
+                        <rect x="70" y="70" width="25" height="35"/>
+                        <rect x="115" y="70" width="25" height="35"/>
+                        <rect x="25" y="120" width="25" height="35"/>
+                        <rect x="70" y="120" width="25" height="35" fill="#fcd34d"/>
+                        <rect x="115" y="120" width="25" height="35"/>
+                        <rect x="25" y="170" width="25" height="35"/>
+                        <rect x="70" y="170" width="25" height="35"/>
+                        <rect x="115" y="170" width="25" height="35" fill="#fcd34d"/>
+                    </g>
+                    <!-- Хрущевка 2 -->
+                    <rect x="200" y="80" width="190" height="220" fill="#6b7280" stroke="#374151" stroke-width="2"/>
+                    <g fill="#1f2937"> <!-- Окна 2 -->
+                        <rect x="220" y="100" width="25" height="35"/>
+                        <rect x="270" y="100" width="25" height="35" fill="#fcd34d"/>
+                        <rect x="320" y="100" width="25" height="35"/>
+                        <rect x="220" y="150" width="25" height="35" fill="#fcd34d"/>
+                        <rect x="270" y="150" width="25" height="35"/>
+                        <rect x="320" y="150" width="25" height="35"/>
+                    </g>
+                    <!-- Земля -->
+                    <rect x="0" y="230" width="400" height="70" fill="#3f6212"/>
+                    <path d="M0 230 L400 230" stroke="#1f2937" stroke-width="4"/>
+                    <!-- Качели -->
+                    <path d="M120 290 L150 210 L180 290" stroke="#111827" stroke-width="4" fill="none"/>
+                    <line x1="100" y1="210" x2="200" y2="210" stroke="#111827" stroke-width="6"/>
+                    <line x1="140" y1="210" x2="140" y2="260" stroke="#111827" stroke-width="2"/>
+                    <line x1="160" y1="210" x2="160" y2="260" stroke="#111827" stroke-width="2"/>
+                    <rect x="130" y="260" width="40" height="6" fill="#78350f"/>
+                    <!-- Куст -->
+                    <circle cx="350" cy="240" r="30" fill="#14532d"/>
+                    <circle cx="320" cy="250" r="25" fill="#166534"/>
+                </svg>
+            `,
+            glasswool: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                    <rect width="400" height="300" fill="#292524"/>
+                    <!-- Куча мусора и стекловата -->
+                    <path d="M100 250 Q200 150 300 250 Z" fill="#444"/>
+                    <path d="M150 260 Q200 180 280 260 Z" fill="#fde047" opacity="0.8"/> <!-- Стекловата -->
+                    <path d="M160 270 Q210 200 260 270 Z" fill="#eab308" opacity="0.9"/>
+                    <line x1="180" y1="220" x2="200" y2="240" stroke="#ca8a04" stroke-width="2"/>
+                    <line x1="220" y1="210" x2="240" y2="250" stroke="#ca8a04" stroke-width="2"/>
+                    <circle cx="120" cy="250" r="15" fill="#78716c"/> <!-- Камень -->
+                    <rect x="280" y="230" width="40" height="20" fill="#7f1d1d" transform="rotate(-15 280 230)"/> <!-- Кирпич -->
+                </svg>
+            `,
+            cheremsha: `
+                <svg viewBox="0 0 400 300" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+                    <rect width="400" height="300" fill="#57534e"/> <!-- Фон -->
+                    <circle cx="200" cy="180" r="110" fill="#292524" opacity="0.3"/> <!-- Тень -->
+                    
+                    <!-- Уши кролика -->
+                    <ellipse cx="150" cy="90" rx="25" ry="80" fill="#a16207" transform="rotate(-20 150 90)"/>
+                    <ellipse cx="150" cy="90" rx="12" ry="60" fill="#fbcfe8" transform="rotate(-20 150 90)"/>
+                    <ellipse cx="250" cy="90" rx="25" ry="80" fill="#a16207" transform="rotate(20 250 90)"/>
+                    <ellipse cx="250" cy="90" rx="12" ry="60" fill="#fbcfe8" transform="rotate(20 250 90)"/>
+                    
+                    <!-- Грива льва -->
+                    <circle cx="200" cy="180" r="95" fill="#854d0e"/>
+                    <circle cx="140" cy="150" r="60" fill="#713f12"/>
+                    <circle cx="260" cy="150" r="60" fill="#713f12"/>
+                    <circle cx="130" cy="210" r="55" fill="#92400e"/>
+                    <circle cx="270" cy="210" r="55" fill="#92400e"/>
+                    <circle cx="200" cy="240" r="60" fill="#713f12"/>
+                    
+                    <!-- Лицо -->
+                    <circle cx="200" cy="180" r="55" fill="#ca8a04"/>
+                    
+                    <!-- Глаза (строгие) -->
+                    <path d="M 165 160 Q 175 155 185 165 Q 175 170 165 160" fill="#fff"/>
+                    <path d="M 235 160 Q 225 155 215 165 Q 225 170 235 160" fill="#fff"/>
+                    <circle cx="175" cy="162" r="4" fill="#000"/>
+                    <circle cx="225" cy="162" r="4" fill="#000"/>
+                    <!-- Брови -->
+                    <line x1="160" y1="152" x2="185" y2="158" stroke="#000" stroke-width="3"/>
+                    <line x1="240" y1="152" x2="215" y2="158" stroke="#000" stroke-width="3"/>
+                    
+                    <!-- Морда (Нос и рот) -->
+                    <polygon points="190,185 210,185 200,195" fill="#000"/>
+                    <path d="M200 195 Q200 210 185 205 M200 195 Q200 210 215 205" stroke="#000" stroke-width="2" fill="none"/>
+                    
+                    <!-- Усы -->
+                    <line x1="145" y1="185" x2="175" y2="190" stroke="#000" stroke-width="1.5"/>
+                    <line x1="140" y1="195" x2="175" y2="195" stroke="#000" stroke-width="1.5"/>
+                    <line x1="255" y1="185" x2="225" y2="190" stroke="#000" stroke-width="1.5"/>
+                    <line x1="260" y1="195" x2="225" y2="195" stroke="#000" stroke-width="1.5"/>
+                </svg>
+            `
+        };
+
+        // Состояние игрока
+        let playerState = {
+            hasGlassWool: false,
+            ateGlassWool: false
+        };
+
+        // Сценарий игры
+        const story = {
+            start: {
+                image: images.courtyard,
+                speaker: "Введение",
+                text: "198X год. Вы — младший научный сотрудник НИИ Абсурда. Вас отправили в типовой двор дома №42, чтобы расследовать 'аномалию'. Двор пуст. Только бетон, панельки и скрип старых качелей.",
+                choices: [
+                    { text: "Осмотреть двор внимательнее", next: "inspect" },
+                    { text: "Крикнуть: 'Эй, аномалия, выходи!'", next: "yell" }
+                ]
+            },
+            yell: {
+                image: images.courtyard,
+                speaker: "Вы",
+                text: "Ваш крик эхом отражается от панельных стен. Никто не отвечает, но вам кажется, что кусты возле гаражей подозрительно зашевелились.",
+                choices: [
+                    { text: "Подойти к кустам", next: "inspect" }
+                ]
+            },
+            inspect: {
+                image: images.glasswool,
+                speaker: "Находка",
+                text: "За кустами вы находите кучу строительного мусора. Венчает ее великолепный, манящий кусок первоклассной советской стекловаты.",
+                choices: [
+                    { text: "Взять стекловату с собой", action: () => { playerState.hasGlassWool = true; return "meet_cheremsha"; } },
+                    { text: "Съесть стекловату (путь истинного строителя)", action: () => { playerState.ateGlassWool = true; return "eat_wool"; } },
+                    { text: "Оставить лежать и пойти дальше", next: "meet_cheremsha" }
+                ]
+            },
+            eat_wool: {
+                image: images.glasswool,
+                speaker: "Внутренний голос",
+                text: "Вы откусываете кусок. Горло нещадно колет, но вдруг... Вы чувствуете, как внутри разливается невероятная мощь ГОСТа. Ваш желудок стал крепче бетона.",
+                choices: [
+                    { text: "Облизнуться и обернуться", next: "meet_cheremsha" }
+                ]
+            },
+            meet_cheremsha: {
+                image: images.cheremsha,
+                speaker: "Неизвестное существо",
+                text: "Внезапно кусты раздвигаются. Перед вами появляется ОНА. Тело могучего льва, уши настороженного кролика. Ее царственный взгляд пронизывает вас насквозь.",
+                choices: [
+                    { text: "Кто ты?!", next: "talk_cheremsha" }
+                ]
+            },
+            talk_cheremsha: {
+                image: images.cheremsha,
+                speaker: "Черемша",
+                text: "«Я — Черемша», — произносит существо низким бархатным басом. — «Хранительница этого двора. Зачем ты пришел в мои владения, смертный инженер?»",
+                choices: [
+                    { text: "Отдать ей стекловату", condition: () => playerState.hasGlassWool, next: "give_wool" },
+                    { text: "Напрячь свои стекловатовые мышцы", condition: () => playerState.ateGlassWool, next: "flex_muscles" },
+                    { text: "Начать цитировать Маркса", next: "quote_marx" },
+                    { text: "Умолять не есть вас", next: "beg" }
+                ]
+            },
+            give_wool: {
+                image: images.cheremsha,
+                speaker: "Черемша",
+                text: "Вы протягиваете ей стекловату. Черемша брезгливо нюхает, затем с хрустом съедает. «Восхитительно. Прямо как в 73-м. Ты прошел проверку, человек. Идем, я покажу тебе, где спрятан истинный чертеж вселенной».",
+                choices: [
+                    { text: "[Концовка 1: Вознесение Инженера]", next: "end_ascension" }
+                ]
+            },
+            flex_muscles: {
+                image: images.cheremsha,
+                speaker: "Черемша",
+                text: "Вы напрягаете мышцы, усиленные съеденной стекловатой. Черемша удивленно прижимает кроличьи уши. «Твоя пищеварительная система воистину непобедима. Я признаю в тебе равного хищника. Этот двор твой».",
+                choices: [
+                    { text: "[Концовка 2: Герой Социалистического Труда]", next: "end_hero" }
+                ]
+            },
+            quote_marx: {
+                image: images.cheremsha,
+                speaker: "Черемша",
+                text: "Вы начинаете читать лекцию о базисе и надстройке. Черемша зевает, обнажая огромные клыки. «Много слов, мало дела. В тебе нет искры». Она прыгает на вас...",
+                choices: [
+                    { text: "[Концовка 3: Поглощенный Пухом]", next: "end_eaten" }
+                ]
+            },
+            beg: {
+                image: images.cheremsha,
+                speaker: "Черемша",
+                text: "Черемша презрительно фыркает. «Трусам здесь не место. Возвращайся в свой НИИ и скажи, что аномалии не существует». Она растворяется в воздухе.",
+                choices: [
+                    { text: "[Концовка 4: Обычная смена]", next: "end_boring" }
+                ]
+            },
+            // Концовки
+            end_ascension: { image: images.courtyard, speaker: "ИТОГ", text: "Вы отправились вместе с Черемшой в подпространство, где пятилетки выполняются за секунду. Вы стали легендой.", choices: [{ text: "Играть снова", next: "start", reset: true }] },
+            end_hero: { image: images.courtyard, speaker: "ИТОГ", text: "Вы стали альфой двора №42. Теперь бабушки у подъезда уважают вас больше, чем участкового. Слава строителям!", choices: [{ text: "Играть снова", next: "start", reset: true }] },
+            end_eaten: { image: images.cheremsha, speaker: "ИТОГ", text: "Ваша карьера закончилась в желудке льва-кролика. По крайней мере, вы послужили науке.", choices: [{ text: "Играть снова", next: "start", reset: true }] },
+            end_boring: { image: images.courtyard, speaker: "ИТОГ", text: "Вы вернулись на работу. Начальник лишил вас премии за пустые рассказы о гибридных животных. Жизнь продолжается.", choices: [{ text: "Играть снова", next: "start", reset: true }] }
+        };
+
+        const graphicsEl = document.getElementById('graphics');
+        const speakerNameEl = document.getElementById('speaker-name');
+        const dialogueEl = document.getElementById('dialogue');
+        const choicesEl = document.getElementById('choices');
+
+        function loadScene(sceneId) {
+            const scene = story[sceneId];
+            
+            // Если нужно сбросить стейт (при перезапуске)
+            if (scene.reset) {
+                playerState = { hasGlassWool: false, ateGlassWool: false };
+            }
+
+            // Отрисовка визуала
+            graphicsEl.innerHTML = scene.image;
+            
+            // Отрисовка текста
+            speakerNameEl.innerText = scene.speaker;
+            dialogueEl.innerText = scene.text;
+            
+            // Отрисовка кнопок
+            choicesEl.innerHTML = '';
+            scene.choices.forEach(choice => {
+                // Проверка условий появления кнопки (например, есть ли в инвентаре стекловата)
+                if (choice.condition && !choice.condition()) return;
+
+                const btn = document.createElement('button');
+                btn.className = "bg-stone-800 text-left px-4 py-3 border border-stone-600 rounded hover:bg-stone-700 hover:border-yellow-600 text-yellow-100";
+                btn.innerText = "► " + choice.text;
+                btn.onclick = () => {
+                    let nextSceneId = choice.next;
+                    // Если у кнопки есть особое действие, выполняем его и получаем следующий ID
+                    if (choice.action) {
+                        nextSceneId = choice.action();
+                    }
+                    loadScene(nextSceneId);
+                };
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        // Запуск игры
+        loadScene('start');
+    </script>
+</body>
+</html>
+
+
